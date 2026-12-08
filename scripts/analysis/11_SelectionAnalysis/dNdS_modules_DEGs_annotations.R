@@ -2,6 +2,7 @@
 
 # load libraries
 library(tidyr)
+library(dplyr)
 
 # turn off scientific notation
 #options(scipen = 999)
@@ -10,7 +11,9 @@ library(tidyr)
 #options(scipen = 0)
 
 # set the working directory
-workingDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/SelectionTests/Genotypes"
+#workingDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/SelectionTests/Genotypes"
+workingDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/SA_23Nov2026"
+dir.create(workingDir)
 setwd(workingDir)
 
 # retrieve subset tag
@@ -35,10 +38,18 @@ importFile <- paste(tag, "networkConstruction-stepByStep.RData", sep="-")
 importFile <- paste(inDir, importFile, sep="/")
 lnames2 = load(file = importFile)
 
-# create list of module colors mapped to numbers
+# get number of modules
 numMods <- length(unique(moduleColors))
+
+# create list of module colors mapped to numbers
+#colorTable <- data.frame(
+#  color = moduleColors,
+#  number = moduleLabels
+#)
+#colorTable <- colorTable %>%
+#  distinct(color, .keep_all = TRUE)
 colorTable <- data.frame(
-  color = unique(moduleColors),
+  color = sort(unique(moduleColors)),
   number = seq(from = 1, to = numMods, by = 1)
 )
 
@@ -95,35 +106,39 @@ resultsTable$Selection[resultsTable$dNdS < 1] <- "Negative"
 
 
 # retrieve DEGs
-interactionTable <- read.csv(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/DEAnalysis/Genotypes/glmQLF_2WayANOVA_interaction_topTags_LFC1.2.csv", row.names="gene")
-treatmentTable <- read.csv(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/DEAnalysis/Genotypes/glmQLF_2WayANOVA_treatment_topTags_LFC1.2.csv", row.names="gene")
-genotypesTable <- read.csv(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/DEAnalysis/Genotypes/glmQLF_2WayANOVA_tolerance_topTags_LFC1.2.csv", row.names="gene")
+#interactionTable <- read.csv(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/DEAnalysis/Genotypes/glmQLF_2WayANOVA_interaction_topTags_LFC1.2.csv", row.names="gene")
+genotypesTable <- read.csv(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/DA_22Nov2026/interaction_nested_random_group_genotype_LFC_0_FDR_0.05/groupHT_FDR_0.05_LFC_0.csv", row.names="gene")
+treatmentTable <- read.csv(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/DA_22Nov2026/interaction_nested_random_group_genotype_LFC_0_FDR_0.05/treatmentUV_FDR_0.05_LFC_0.csv", row.names="gene")
 
 # keep only sig
-interactionSig <- interactionTable[interactionTable$FDR < 0.05,]
-treatmentSig <- treatmentTable[treatmentTable$FDR < 0.05,]
-genotypesSig <- genotypesTable[genotypesTable$FDR < 0.05,]
+#interactionSig <- interactionTable[interactionTable$FDR < 0.05,]
+genotypesSig <- genotypesTable[genotypesTable$adj.P.Val < 0.05,]
+treatmentSig <- treatmentTable[treatmentTable$adj.P.Val < 0.05,]
 
 # add effect tags
-interactionSig$Effect <- "Interaction"
-treatmentSig$Effect <- "Treatment"
+#interactionSig$Effect <- "Interaction"
 genotypesSig$Effect <- "Tolerance"
+treatmentSig$Effect <- "Treatment"
 
 # add geneID column
 geneID <- row.names(dNdSSubset)
 dNdSSubset <- cbind(geneID,dNdSSubset)
-geneID <- row.names(interactionSig)
-interactionSig <- cbind(geneID,interactionSig)
-geneID <- row.names(treatmentSig)
-treatmentSig <- cbind(geneID,treatmentSig)
+#geneID <- row.names(interactionSig)
+#interactionSig <- cbind(geneID,interactionSig)
 geneID <- row.names(genotypesSig)
 genotypesSig <- cbind(geneID,genotypesSig)
+geneID <- row.names(treatmentSig)
+treatmentSig <- cbind(geneID,treatmentSig)
+
+# re-name column
+names(genotypesSig)[names(genotypesSig) == "adj.P.Val"] <- "FDR"
+names(treatmentSig)[names(treatmentSig) == "adj.P.Val"] <- "FDR"
 
 # keep necessary columns
 dNdSSubset <- dNdSSubset[,c("geneID","dN","dS","dNdS")]
-treatmentSubset <- treatmentSig[,c("geneID","logFC","FDR","Effect")]
 genotypesSubset <- genotypesSig[,c("geneID","logFC","FDR","Effect")]
-interactionSubset <- interactionSig[,c("geneID","logFC","FDR","Effect")]
+#interactionSubset <- interactionSig[,c("geneID","logFC","FDR","Effect")]
+treatmentSubset <- treatmentSig[,c("geneID","logFC","FDR","Effect")]
 
 
 # import annotation data (emailed from ZQ)
@@ -141,26 +156,30 @@ interactionSubset <- interactionSig[,c("geneID","logFC","FDR","Effect")]
 # https://www.ncbi.nlm.nih.gov/datasets/docs/v2/reference-docs/file-formats/annotation-files/about-ncbi-gbff/
 # https://www.ncbi.nlm.nih.gov/genbank/samplerecord/
 # import annotation data (NCBI gbff)
-annotationTable <- read.delim(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/email/KAP4_NCBI_functional_annotation.txt", row.names="Gene_locus")
-
+#annotationTable <- read.delim(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/email/KAP4_NCBI_functional_annotation.txt", row.names="Gene_locus")
+#annotationTable <- read.delim(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/ZQ/KAP4_NCBI_functional_annotation.txt", row.names="Gene_locus")
+annotationTable <- read.delim(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/ZQ/KAP4_NCBI_functional_annotation.txt")
+annotationTable$Gene_locus <- paste0("gene-", annotationTable$Gene_locus)
+names(annotationTable)[names(annotationTable) == "Gene_locus"] <- "geneID"
 
 # import potentially locally adapted UV responsive gene pathway associates
-pathwayTable <- read.delim(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/ncbi_dataset/data/GCF_021134715.1/dMelUV_UVResponseGenes_pathways_16Aug2023.tsv", row.names="Gene")
+#pathwayTable <- read.delim(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/ncbi_dataset/data/GCF_021134715.1/dMelUV_UVResponseGenes_pathways_16Aug2023.tsv", row.names="Gene")
 
 # add geneID column
-geneID <- row.names(pathwayTable)
-pathwayTable <- cbind(geneID,pathwayTable)
+#geneID <- row.names(pathwayTable)
+#pathwayTable <- cbind(geneID,pathwayTable)
 
 # add gene- tag to each ID
-pathwayTable$geneID <- paste("gene", pathwayTable$geneID, sep="-")
+#pathwayTable$geneID <- paste("gene", pathwayTable$geneID, sep="-")
 
 
 # merging data frames
 # https://sparkbyexamples.com/r-programming/r-join-data-frames-with-examples/#full-outer-join
 
 # combine all tables
-effectTable <- rbind(interactionSubset, treatmentSubset, genotypesSubset)
-
+#effectTable <- rbind(interactionSubset, treatmentSubset, genotypesSubset)
+effectTable <- rbind(treatmentSubset, genotypesSubset)
+                     
 # full outer join
 fullTable <- merge(x = resultsTable, y = effectTable, 
                    by = "geneID", all=TRUE)
@@ -170,8 +189,8 @@ fullTable <- merge(x = fullTable, y = annotationTable,
                    by = "geneID", all=TRUE)
 
 # full outer join
-fullTable <- merge(x = fullTable, y = pathwayTable, 
-                   by = "geneID", all=TRUE)
+#fullTable <- merge(x = fullTable, y = pathwayTable, 
+#                   by = "geneID", all=TRUE)
 
 
 # force scientific notation
@@ -183,38 +202,46 @@ fullTable$start <- as.character(fullTable$start)
 fullTable$end <- as.character(fullTable$end)
 
 # set tags for NAs
-fullTable$Effect <- fullTable$Effect %>% replace_na('None')
-fullTable$AssociatedPathways <- fullTable$AssociatedPathways %>% replace_na('None')
 fullTable$FDR[fullTable$FDR == ' NA'] <- 'None'
 fullTable$logFC[fullTable$logFC == ' NA'] <- 'None'
-fullTable$chr. <- fullTable$chr. %>% replace_na('None')
-fullTable$strand <- fullTable$strand %>% replace_na('None')
-fullTable$description1 <- fullTable$description1 %>% replace_na('None')
-fullTable$description2 <- fullTable$description2 %>% replace_na('None')
-fullTable$GO.terms <- fullTable$GO.terms %>% replace_na('None')
-fullTable$X <- fullTable$X %>% replace_na('None')
-fullTable$start <- fullTable$start %>% replace_na('None')
-fullTable$end <- fullTable$end %>% replace_na('None')
+fullTable[is.na(fullTable)] <- "None"
+fullTable[fullTable == ""] <- "None"
 
-# remove NAs
-cleanTable <- na.omit(fullTable)
+# clean up
+fullTable$X <- gsub("ontology_id ", "", fullTable$X)
+fullTable$GO.terms <- gsub("ontology_term ", "", fullTable$GO.terms)
 
-# fill empty rows
-cleanTable$description2 <- sub("^$", "None", cleanTable$description2)
-cleanTable$GO.terms <- sub("^$", "None", cleanTable$GO.terms)
-cleanTable$X <- sub("^$", "None", cleanTable$X)
+# re-name columns
+names(fullTable)[names(fullTable) == "geneID"] <- "Gene ID"
+names(fullTable)[names(fullTable) == "color"] <- "Module Color"
+names(fullTable)[names(fullTable) == "number"] <- "Module Number"
+names(fullTable)[names(fullTable) == "Selection"] <- "Mode of Selection"
+names(fullTable)[names(fullTable) == "Effect"] <- "DE Effect"
+names(fullTable)[names(fullTable) == "description1"] <- "Primary Description"
+names(fullTable)[names(fullTable) == "description2"] <- "Secondary Description"
+names(fullTable)[names(fullTable) == "GO.terms"] <- "GO Terms"
+names(fullTable)[names(fullTable) == "X"] <- "GO ID"
+
+# remove columns
+fullTable <- subset(fullTable, select = -c(chr., start, end, strand))
+
+
+# write full table to tsv file
+write.table(fullTable, file = "dMelUV_DEGs_networkModules.tsv", sep = "\t", row.names = FALSE)
 
 
 # subset genes associated with interesting pathways or under positive selection
-subsetTable <- cleanTable[cleanTable$AssociatedPathways != "None" | cleanTable$Selection == "Positive",]
+#subsetTable <- fullTable[fullTable$AssociatedPathways != "None" | fullTable$Selection == "Positive",]
 
 # write table to tsv file
-write.table(subsetTable, file = "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/ncbi_dataset/data/GCF_021134715.1/dMelUV_UVResponseGenes_networkModules_16Aug2023.tsv", sep = "\t")
+#write.table(subsetTable, file = "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/ncbi_dataset/data/GCF_021134715.1/dMelUV_UVResponseGenes_networkModules_16Aug2023.tsv", sep = "\t")
+#write.table(subsetTable, file = "dMelUV_UVResponseGenes_networkModules.tsv", sep = "\t", row.names = FALSE)
 
 
 # select specific columns
-subsetColumns <- subsetTable[,c("geneID","AssociatedPathways","color","number","logFC","FDR","Effect","dN","dS","dNdS","Selection","description1","description2","GO.terms","X")]
+#subsetColumns <- subsetTable[,c("geneID","AssociatedPathways","color","number","logFC","FDR","Effect","dN","dS","dNdS","Selection","description1","description2","GO.terms","X")]
 
 # write table to tsv file
-write.table(subsetColumns, file = "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/ncbi_dataset/data/GCF_021134715.1/dMelUV_UVResponseGenes_networkModules_16Aug2023_subset.tsv", sep = "\t")
+#write.table(subsetColumns, file = "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/ncbi_dataset/data/GCF_021134715.1/dMelUV_UVResponseGenes_networkModules_16Aug2023_subset.tsv", sep = "\t")
+#write.table(subsetColumns, file = "dMelUV_UVResponseGenes_networkModules_subset.tsv", sep = "\t", row.names = FALSE)
 

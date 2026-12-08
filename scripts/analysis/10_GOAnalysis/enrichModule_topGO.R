@@ -22,7 +22,7 @@ args = commandArgs(trailingOnly=TRUE)
 # retrieve working directory
 #workingDir <- args[1]
 #workingDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA/Tolerance/GOAnalysis_ks_OLYM_30"
-workingDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA_9Nov2026/Genotypes/GOAnalysis_ks_OLYM_30"
+workingDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA_22Nov2026/Genotypes/GOAnalysis_ks_OLYM_30"
 
 # set working directory
 dir.create(workingDir)
@@ -38,8 +38,8 @@ minModSize <- "30"
 
 # retrieve WGCNA directory
 #inDir <- args[4]
-#inDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA/Genotypes"
-inDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA/Tolerance"
+inDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA/Genotypes"
+#inDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA/Tolerance"
 
 # retrieve gene to GO map
 #GOmaps <- readMappings(file = args[5])
@@ -70,7 +70,7 @@ lnames2 = load(file = importFile)
 # create list of module colors mapped to numbers
 numMods <- length(unique(moduleColors))
 colorTable <- data.frame(
-  color = unique(moduleColors),
+  color = sort(unique(moduleColors)),
   number = seq(from = 1, to = numMods, by = 1)
 )
 

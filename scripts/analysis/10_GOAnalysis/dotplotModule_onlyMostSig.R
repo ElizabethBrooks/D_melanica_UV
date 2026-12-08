@@ -39,6 +39,9 @@ minModSize <- "30"
 #inDir <- args[4]
 inDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA/Genotypes"
 
+# retrieve GO analysis directory
+goDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA/Genotypes/GOAnalysis_ks_OLYM_30"
+
 # import positively selected gene set p-values
 #positiveTable <- read.csv(file=args[5], row.names="color")
 positiveTable <- read.csv(file="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/selectionTests/Genotypes/fisherTest_positiveSelection_modules.csv", row.names="color")
@@ -70,9 +73,9 @@ colnames(module_CC_results) <- c("Color","Term","Significant","weightFisher")
 # loop through each module color
 for(j in 1:num_mods){
   # read in data on significant GO terms (BP, MF, and CC) 
-  BP_GO_sig <- read.csv(paste(color_list[j], 'BP_sigGO_terms.csv', sep="_"), row.names = NULL)[1,]
-  MF_GO_sig <- read.csv(paste(color_list[j], 'MF_sigGO_terms.csv', sep="_"), row.names = NULL)[1,]
-  CC_GO_sig <- read.csv(paste(color_list[j], 'CC_sigGO_terms.csv', sep="_"), row.names = NULL)[1,]
+  BP_GO_sig <- read.csv(paste(goDir, paste(color_list[j], 'BP_sigGO_terms.csv', sep="_"), sep="/"), row.names = NULL)[1,]
+  MF_GO_sig <- read.csv(paste(goDir, paste(color_list[j], 'MF_sigGO_terms.csv', sep="_"), sep="/"), row.names = NULL)[1,]
+  CC_GO_sig <- read.csv(paste(goDir, paste(color_list[j], 'CC_sigGO_terms.csv', sep="_"), sep="/"), row.names = NULL)[1,]
   
   # add a column labeling the color to each GO term set
   BP_GO_sig <- cbind("Color" = color_list[j], BP_GO_sig[,2], BP_GO_sig[,4], BP_GO_sig[,6])
@@ -105,6 +108,9 @@ plotTable <- rbind(module_BP_results, module_MF_results, module_CC_results)
 
 # remove NAs
 plotTable <- na.omit(plotTable)
+
+# keep terms with p-value < 0.05
+plotTable <- plotTable[plotTable$weightFisher < 0.05,]
 
 # remove < signs
 plotTable$weightFisher <- gsub("<","",as.character(plotTable$weightFisher))
@@ -168,7 +174,7 @@ dotplot <- ggplot(data = plotTable, aes(x = x_axis_order, y = Term, size = as.nu
 dotplot
 
 # save the plot to a PDF file
-ggsave('dotplotModule_mostSigGO.pdf', plot = dotplot, device = 'pdf')
+ggsave('dotplotModule_mostSigGO.pdf', plot = dotplot, device = 'pdf', bg = "white", width = 30, height = 20, units = "cm")
 
 
 # remove rows not associated with an effect
@@ -201,7 +207,7 @@ dotplot <- ggplot(data = plotSubset, aes(x = x_axis_order, y = Term, size = as.n
 dotplot
 
 # save the plot to a PDF file
-ggsave('dotplotModule_mostSigGO_faceted.pdf', plot = dotplot, device = 'pdf')
+ggsave('dotplotModule_mostSigGO_faceted.pdf', plot = dotplot, device = 'pdf', bg = "white", width = 30, height = 20, units = "cm")
 
 
 # select the salmon4 module
@@ -226,4 +232,4 @@ dotplot <- ggplot(data = plotModules, aes(x = x_axis_order, y = Term, size = as.
 dotplot
 
 # save the plot to a PDF file
-ggsave('dotplotModule_mostSigGO_faceted.pdf', plot = dotplot, device = 'pdf')
+ggsave('dotplotModule_mostSigGO_faceted.pdf', plot = dotplot, device = 'pdf', bg = "white", width = 30, height = 20, units = "cm")

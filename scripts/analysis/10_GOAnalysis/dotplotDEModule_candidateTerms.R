@@ -17,10 +17,10 @@ plotColorSubset <- c(plotColors[5], plotColors[6])
 # turn off scientific notation
 options(scipen = 999)
 
-
 # DE data
 # retrieve working directory
-workingDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/DEAnalysis/Genotypes/GOAnalysis"
+#workingDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/DEAnalysis/Genotypes/GOAnalysis"
+workingDir="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/DEAnalysis_9Nov2026/interaction_nested_random_group_genotype_LFC_0_FDR_0.05/GOAnalysis"
 
 # set working directory
 setwd(workingDir)
@@ -55,7 +55,8 @@ plot_tableDE <- select(treatment_BP_plot_table, Level, Set, GO.ID, Term, Signifi
 
 # module data
 # retrieve working directory
-workingDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA/Genotypes/GOAnalysis_OLYM_30"
+#workingDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA/Genotypes/GOAnalysis_OLYM_30"
+workingDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA_9Nov2026/Genotypes/GOAnalysis_ks_OLYM_30"
 
 # set working directory
 setwd(workingDir)
@@ -89,10 +90,13 @@ colnames(module_BP_results) <- c("Set","Term","Significant","weightFisher")
 #module_CC_results = data.frame(matrix(ncol = 4, nrow = 0))
 #colnames(module_CC_results) <- c("Set","Term","Significant","weightFisher")
 
+# retrieve GO analysis directory
+goDir <- "/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/WGCNA/Genotypes/GOAnalysis_ks_OLYM_30"
+
 # loop through each module color
 for(j in 1:num_mods){
   # read in data on significant GO terms (BP, MF, and CC) 
-  BP_GO_sig <- read.csv(paste(color_list[j], 'BP_sigGO_terms.csv', sep="_"), row.names = NULL)#[1:5,]
+  BP_GO_sig <- read.csv(paste(goDir, paste(color_list[j], 'BP_sigGO_terms.csv', sep="_"), sep="/"), row.names = NULL)#[1:5,]
   #MF_GO_sig <- read.csv(paste(color_list[j], 'MF_sigGO_terms.csv', sep="_"), row.names = NULL)#[1:5,]
   #CC_GO_sig <- read.csv(paste(color_list[j], 'CC_sigGO_terms.csv', sep="_"), row.names = NULL)#[1:5,]
   

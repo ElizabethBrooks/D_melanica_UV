@@ -29,7 +29,7 @@ colorList <- c(plotColors[1], plotColors[2])
 scales::show_col(plotColors)
 
 # set working directory
-workingDir="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/DEAnalysis_9Nov2026/interaction_nested_random_group_genotype_LFC_0_FDR_0.05"
+workingDir="/Users/bamflappy/PfrenderLab/OLYM_dMelUV/KAP4/NCBI/GCF_021134715.1/Biostatistics/DA_22Nov2026/interaction_nested_random_group_genotype_LFC_0_FDR_0.05"
 dir.create(workingDir)
 setwd(workingDir)
 
@@ -74,14 +74,18 @@ targets$group <- relevel(factor(targets$group), ref = "LT")
 #targets$genotype <- relevel(factor(targets$genotype), ref = "R2")
 targets$genotype <- relevel(factor(targets$genotype), ref = "LT_A")
 
-# retain genes only if it is expressed at a minimum level
-#list <- DGEList(countsTable)
-#keep <- filterByExpr(list)
-#list <- list[keep, , keep.lib.sizes=FALSE]
+# setup a design matrix
+sample_group <- factor(paste(targets$treatment, targets$genotype, targets$group, sep="."))
+
+# create DGE list object
+counts_list <- DGEList(counts=countsTable,group=sample_group)
+colnames(counts_list) <- rownames(targets)
 
 # filter genes by number of counts
-isexpr <- rowSums(cpm(countsTable) > 0.1) >= 5
-list <- DGEList(countsTable[isexpr, ])
+#isexpr <- rowSums(cpm(countsTable) > 0.1) >= 5
+#list <- DGEList(countsTable[isexpr, ])
+isexpr <- filterByExpr(counts_list)
+list <- DGEList(counts_list$counts[isexpr, ])
 
 # how many genes are lost from filtering
 nrow(countsTable) - nrow(list)
